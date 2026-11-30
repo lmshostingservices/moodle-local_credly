@@ -253,7 +253,8 @@ class client {
         }
         try {
             if (self::$testhandler) {
-                [$httpcode, $raw] = call_user_func(self::$testhandler, $method, $url, $body);
+                $handler = self::$testhandler;
+                [$httpcode, $raw] = $handler($method, $url, $body);
             } else {
                 [$httpcode, $raw] = $this->send_with_curl($method, $url, $body);
             }

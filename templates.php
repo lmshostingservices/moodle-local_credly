@@ -29,7 +29,9 @@ use local_credly\api\api_exception;
 use local_credly\api\client;
 use local_credly\manager;
 
+require_login();
 admin_externalpage_setup('local_credly_templates');
+require_capability('moodle/site:config', context_system::instance());
 $action = optional_param('action', '', PARAM_ALPHA);
 $url = new moodle_url('/local/credly/templates.php');
 

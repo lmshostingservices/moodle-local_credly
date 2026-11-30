@@ -32,6 +32,7 @@ $courseid = optional_param('courseid', 0, PARAM_INT);
 $action = optional_param('action', '', PARAM_ALPHA);
 $download = optional_param('download', '', PARAM_ALPHA);
 
+require_login();
 admin_externalpage_setup('local_credly_report', '', ['status' => $status, 'courseid' => $courseid]);
 $context = context_system::instance();
 require_capability('local/credly:viewreport', $context);
