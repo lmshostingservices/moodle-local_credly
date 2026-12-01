@@ -60,7 +60,15 @@ if ($notice) {
 if (!get_config('local_credly', 'enabled')) {
     echo $OUTPUT->notification(get_string('integrationdisabled', 'local_credly'), \core\output\notification::NOTIFY_WARNING);
 }
-$env = get_config('local_credly', 'environment') === 'sandbox' ? 'sandbox' : 'production';
+$env = get_config('local_credly', 'environment');
+$env = in_array($env, ['sandbox', 'demo'], true) ? $env : 'production';
+if ($env === 'demo') {
+    echo $OUTPUT->notification(
+        get_string('demonotice', 'local_credly') . ' ' .
+        html_writer::link(new moodle_url('/local/credly/demo.php'), get_string('demobadges', 'local_credly')),
+        \core\output\notification::NOTIFY_INFO
+    );
+}
 echo html_writer::tag('p', get_string('currentenvironment', 'local_credly', get_string('environment:' . $env, 'local_credly')) .
     ' &middot; ' . s(client::get_base_url()));
 

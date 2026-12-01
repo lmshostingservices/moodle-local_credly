@@ -124,6 +124,7 @@ class provider implements
     public static function export_user_data(approved_contextlist $contextlist) {
         global $DB;
         $userid = $contextlist->get_user()->id;
+        \local_credly\api\demo::forget_users([(int) $userid]);
         foreach ($contextlist->get_contexts() as $context) {
             if (!$context instanceof \context_course) {
                 continue;
@@ -173,6 +174,7 @@ class provider implements
     public static function delete_data_for_user(approved_contextlist $contextlist) {
         global $DB;
         $userid = $contextlist->get_user()->id;
+        \local_credly\api\demo::forget_users([(int) $userid]);
         foreach ($contextlist->get_contexts() as $context) {
             if ($context instanceof \context_course) {
                 $DB->delete_records('local_credly_issues', ['userid' => $userid, 'courseid' => $context->instanceid]);
@@ -197,6 +199,7 @@ class provider implements
         if (!$context instanceof \context_course || !$userlist->get_userids()) {
             return;
         }
+        \local_credly\api\demo::forget_users(array_map('intval', $userlist->get_userids()));
         [$insql, $params] = $DB->get_in_or_equal($userlist->get_userids(), SQL_PARAMS_NAMED);
         $params['courseid'] = $context->instanceid;
         $DB->delete_records_select('local_credly_issues', "courseid = :courseid AND userid $insql", $params);

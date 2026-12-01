@@ -24,7 +24,7 @@ Requires Moodle 4.1 or later. Tested on Moodle 4.5 LTS, 5.0 and 5.1.
 | Setting | What to enter |
 |---|---|
 | Enable Credly integration | Tick when you are ready to issue badges. |
-| Credly environment | Use *Sandbox* with a Credly sandbox organisation for testing, and *Production* for real badges. |
+| Credly environment | Use *Sandbox* with a Credly sandbox organisation for testing, and *Production* for real badges. *Demo* simulates Credly inside Moodle so you can try the plugin without a Credly account (see below). |
 | Organisation ID | In Credly, go to Organisation settings > Developers. |
 | Authorization token | In Credly, go to Organisation settings > Developers > API tokens. The token needs permission to read templates and issue badges. Credly tokens expire after 180 days by default. |
 | Student notifications | Sends the "Congratulations! You have earned your digital badge" Moodle notification. The student's messaging preferences decide whether it arrives by email, popup or both. |
@@ -36,6 +36,16 @@ Then open **Credly Integration > Badge templates** and:
 
 1. Click **Test API connection**. The page reports how many badge templates the organisation has.
 2. Click **Synchronise badge templates**. Active templates become available to teachers. A scheduled task also refreshes the list every night. Templates that are archived or deleted in Credly are marked *Unavailable*, and no new badges are issued from them.
+
+## Demo mode
+
+Set **Credly environment** to *Demo* and tick **Enable Credly integration**. The organisation ID and token are not needed. Nothing is sent to Credly, no Credly email is sent and no real badge is created.
+
+- Test API connection and Synchronise badge templates work with four demo templates (one archived).
+- Badges issued in Demo mode open a *Demo badges* page in Moodle instead of Credly. Administrators find the list and a reset button at Credly Integration > Demo badges.
+- A student whose email is `outage@example.com` meets three simulated Credly outages before the badge is issued, to show automatic retries.
+
+When you switch to Sandbox or Production, synchronise templates again and update course mappings that use demo templates.
 
 ## Configuration (course)
 

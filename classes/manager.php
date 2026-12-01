@@ -64,8 +64,13 @@ class manager {
      * @return bool
      */
     public static function is_enabled(): bool {
-        return !empty(get_config('local_credly', 'enabled'))
-            && (string) get_config('local_credly', 'apitoken') !== ''
+        if (empty(get_config('local_credly', 'enabled'))) {
+            return false;
+        }
+        if (client::is_demo()) {
+            return true;
+        }
+        return (string) get_config('local_credly', 'apitoken') !== ''
             && (string) get_config('local_credly', 'organisationid') !== '';
     }
 
@@ -440,6 +445,9 @@ class manager {
      * @return string
      */
     public static function badge_url(array $badge): string {
+        if (client::is_demo()) {
+            return \local_credly\api\demo::badge_url((string) $badge['id']);
+        }
         foreach (['accept_badge_url', 'badge_url', 'url'] as $field) {
             if (!empty($badge[$field]) && is_string($badge[$field]) && strpos($badge[$field], 'https://') === 0) {
                 return $badge[$field];

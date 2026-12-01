@@ -61,6 +61,7 @@ if ($hassiteconfig || has_capability('local/credly:viewreport', context_system::
             [
                 'production' => get_string('environment:production', 'local_credly'),
                 'sandbox' => get_string('environment:sandbox', 'local_credly'),
+                'demo' => get_string('environment:demo', 'local_credly'),
             ]
         ));
 
@@ -136,4 +137,13 @@ if ($hassiteconfig || has_capability('local/credly:viewreport', context_system::
         new moodle_url('/local/credly/report.php'),
         'local/credly:viewreport'
     ));
+
+    if (get_config('local_credly', 'environment') === 'demo') {
+        $ADMIN->add('local_credly_category', new admin_externalpage(
+            'local_credly_demo',
+            get_string('demobadges', 'local_credly'),
+            new moodle_url('/local/credly/demo.php'),
+            'moodle/site:config'
+        ));
+    }
 }

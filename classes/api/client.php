@@ -48,6 +48,9 @@ class client {
     /** Sandbox public site. */
     public const SITEURL_SANDBOX = 'https://sandbox.credly.com';
 
+    /** Base URL used in demo mode. Requests never leave Moodle. */
+    public const BASEURL_DEMO = 'https://demo.credly.invalid/v1';
+
     /** Reason: plugin is not configured. */
     public const REASON_NOTCONFIGURED = 'notconfigured';
     /** Reason: credentials rejected (401/403). */
@@ -74,6 +77,8 @@ class client {
     protected $token;
     /** @var string */
     protected $orgid;
+    /** @var bool answer requests with the built-in demo service instead of Credly */
+    protected $demo = false;
     /** @var int|null Issue id used when logging failures. */
     protected $issueid = null;
 
@@ -100,6 +105,11 @@ class client {
      * @throws api_exception when the plugin is not configured
      */
     public static function from_config(): client {
+        if (self::is_demo()) {
+            $client = new static(self::BASEURL_DEMO, 'demo', demo::ORGID);
+            $client->demo = true;
+            return $client;
+        }
         $token = (string) get_config('local_credly', 'apitoken');
         $orgid = (string) get_config('local_credly', 'organisationid');
         if ($token === '' || $orgid === '') {
@@ -117,10 +127,22 @@ class client {
      */
     public static function get_base_url(): string {
         global $CFG;
+        if (self::is_demo()) {
+            return self::BASEURL_DEMO;
+        }
         if (!empty($CFG->local_credly_apibaseurl)) {
             return $CFG->local_credly_apibaseurl;
         }
         return get_config('local_credly', 'environment') === 'sandbox' ? self::BASEURL_SANDBOX : self::BASEURL_PRODUCTION;
+    }
+
+    /**
+     * Is the plugin in demo mode (no connection to Credly)?
+     *
+     * @return bool
+     */
+    public static function is_demo(): bool {
+        return get_config('local_credly', 'environment') === 'demo';
     }
 
     /**
@@ -255,6 +277,8 @@ class client {
             if (self::$testhandler) {
                 $handler = self::$testhandler;
                 [$httpcode, $raw] = $handler($method, $url, $body);
+            } else if ($this->demo) {
+                [$httpcode, $raw] = demo::handle($method, $url, $body);
             } else {
                 [$httpcode, $raw] = $this->send_with_curl($method, $url, $body);
             }
@@ -372,7 +396,7 @@ class client {
         if ($httpcode >= 500) {
             return self::REASON_SERVER;
         }
-        if (preg_match('/duplicate|already (been )?(issued|awarded|exists)|has already/i', $message)) {
+        if (preg_match('/duplicate|already (been )?(issued|awarded|exists)|(has|have) already|already (has|have)/i', $message)) {
             return self::REASON_DUPLICATE;
         }
         return self::REASON_VALIDATION;

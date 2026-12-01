@@ -1,5 +1,9 @@
 # Changes
 
+## 1.0.4 (2026120100)
+- New Demo environment: simulates Credly inside Moodle so the plugin can be tried without a Credly account. Nothing is sent to Credly, no real badges are issued, and demo badges are shown on a Demo badges page that an administrator can reset. The test email outage@example.com shows automatic retries.
+- Credly's "already has this badge" response is now recognised as a duplicate.
+
 ## 1.0.3 (2026113001)
 - Explicit require_login() on the report and badge templates pages, and an explicit site configuration capability check on the templates page (both were already protected by the admin page setup).
 - Test handler is called directly instead of through call_user_func().
