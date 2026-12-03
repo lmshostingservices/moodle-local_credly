@@ -76,6 +76,10 @@ if ($badgeid) {
         }
     }
     [$userid, $name] = $found ? $describe($found) : [0, ''];
+    if ($found && $userid === (int) $USER->id && ($found['state'] ?? '') === 'pending') {
+        // In demo mode, opening your own badge stands in for accepting it on Credly.
+        demo::accept($found['id']);
+    }
     if (!$found || (!$isadmin && $userid !== (int) $USER->id)) {
         echo $OUTPUT->notification(get_string('demobadgenotfound', 'local_credly'), \core\output\notification::NOTIFY_WARNING);
     } else {

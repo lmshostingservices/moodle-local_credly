@@ -80,6 +80,10 @@ Errors:
 
 A scheduled task, *Check for missed Credly badges*, runs every 30 minutes. It picks up any passing grade whose event was missed and recovers requests interrupted part way through.
 
+## Credly acceptance status
+
+Credly issues every badge as *pending*; the earner accepts it on Credly. Every hour the task *Check Credly badge acceptance status* asks Credly for the state of each issued badge (pending, accepted, rejected or revoked) and records it, with the date accepted. Accepted badges are checked again weekly so revocations show up. The badge issuance report shows the Credly status, filters by it and includes it in downloads.
+
 ## Capabilities
 
 | Capability | Default |

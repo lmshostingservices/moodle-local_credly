@@ -538,6 +538,67 @@ final class manager_test extends \advanced_testcase {
         $this->assertFalse(manager::retry((int) $this->issue()->id));
     }
 
+    public function test_new_badge_is_pending_in_credly(): void {
+        [$mod] = $this->make_mapped_activity();
+        $this->grade('assign', $mod, 90);
+        $this->run_tasks();
+        $issue = $this->issue();
+        $this->assertSame('pending', $issue->credlystate);
+        $this->assertNull($issue->timeaccepted);
+        $this->assertGreaterThan(0, (int) $issue->timestatechecked);
+    }
+
+    public function test_refresh_states_records_acceptance_rejection_and_revocation(): void {
+        global $DB;
+        [$mod] = $this->make_mapped_activity();
+        $this->grade('assign', $mod, 90);
+        $this->run_tasks();
+        $issue = $this->issue();
+
+        // Still pending: stays pending.
+        $this->assertSame(1, manager::refresh_credly_states());
+        $this->assertSame('pending', $this->issue()->credlystate);
+
+        // The earner accepts on Credly.
+        $this->credly->badges[$issue->credlybadgeid]['state'] = 'accepted';
+        $this->credly->badges[$issue->credlybadgeid]['accepted_at'] = '2026-12-03T09:30:00+08:00';
+        $this->assertSame(1, manager::refresh_credly_states());
+        $issue = $this->issue();
+        $this->assertSame('accepted', $issue->credlystate);
+        $this->assertEquals(strtotime('2026-12-03T09:30:00+08:00'), $issue->timeaccepted);
+
+        // Accepted badges are not re-checked within a week.
+        $this->assertSame(0, manager::refresh_credly_states());
+
+        // After a week they are, so a revocation shows up.
+        $DB->set_field('local_credly_issues', 'timestatechecked', time() - WEEKSECS - 1, ['id' => $issue->id]);
+        $this->credly->badges[$issue->credlybadgeid]['state'] = 'revoked';
+        $this->assertSame(1, manager::refresh_credly_states());
+        $this->assertSame('revoked', $this->issue()->credlystate);
+        $this->assertNull($this->issue()->timeaccepted);
+
+        // Revoked is final: no more requests.
+        $DB->set_field('local_credly_issues', 'timestatechecked', 0, ['id' => $issue->id]);
+        $this->assertSame(0, manager::refresh_credly_states());
+    }
+
+    public function test_refresh_states_skips_failed_lookups_and_stops_on_auth_error(): void {
+        global $DB;
+        [$mod] = $this->make_mapped_activity();
+        $this->grade('assign', $mod, 90);
+        $this->run_tasks();
+        $issue = $this->issue();
+        // Badge deleted in Credly: lookup 404s, record keeps its state but is marked checked.
+        unset($this->credly->badges[$issue->credlybadgeid]);
+        $DB->set_field('local_credly_issues', 'timestatechecked', 0, ['id' => $issue->id]);
+        $this->assertSame(0, manager::refresh_credly_states());
+        $this->assertSame('pending', $this->issue()->credlystate);
+        $this->assertGreaterThan(0, (int) $this->issue()->timestatechecked);
+
+        $this->credly->getresponse = [401, json_encode(['message' => 'You specified an invalid authorization token.'])];
+        $this->assertSame(0, manager::refresh_credly_states());
+    }
+
     public function test_connection_and_template_sync(): void {
         global $DB;
         $this->credly->templates['bbbb'] = ['id' => 'bbbb', 'name' => 'Advanced', 'state' => 'active',

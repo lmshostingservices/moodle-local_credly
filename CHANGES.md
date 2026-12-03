@@ -1,5 +1,9 @@
 # Changes
 
+## 1.0.5 (2026120300)
+- Credly acceptance status: an hourly task asks Credly whether each issued badge is waiting for the earner, accepted, rejected or revoked. The badge issuance report shows the Credly status and the date accepted, can be filtered by Credly status, and includes both in the CSV and Excel download.
+- Demo mode: opening your own demo badge marks it as accepted, so the status can be tried without Credly.
+
 ## 1.0.4 (2026120100)
 - New Demo environment: simulates Credly inside Moodle so the plugin can be tried without a Credly account. Nothing is sent to Credly, no real badges are issued, and demo badges are shown on a Demo badges page that an administrator can reset. The test email outage@example.com shows automatic retries.
 - Credly's "already has this badge" response is now recognised as a duplicate.

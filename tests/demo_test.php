@@ -170,6 +170,21 @@ final class demo_test extends \advanced_testcase {
         $this->assertCount(1, $client->find_badges(self::TEMPLATE, 'A@example.com'));
     }
 
+    public function test_demo_acceptance_status(): void {
+        global $DB;
+        manager::sync_templates();
+        $student = $this->getDataGenerator()->create_and_enrol($this->course, 'student');
+        $mod = $this->mapped_assignment();
+        $this->grade($mod, $student->id, 90);
+        $this->run_tasks();
+        $issue = $DB->get_record('local_credly_issues', ['userid' => $student->id]);
+        $this->assertSame('pending', $issue->credlystate);
+        $this->assertTrue(demo::accept($issue->credlybadgeid));
+        $this->assertFalse(demo::accept($issue->credlybadgeid));
+        $this->assertSame(1, manager::refresh_credly_states());
+        $this->assertSame('accepted', $DB->get_field('local_credly_issues', 'credlystate', ['id' => $issue->id]));
+    }
+
     public function test_reset_and_privacy_forget(): void {
         $client = client::from_config();
         $client->issue_badge(['recipient_email' => 'a@example.com', 'issued_to_first_name' => 'A', 'issued_to_last_name' => 'B',

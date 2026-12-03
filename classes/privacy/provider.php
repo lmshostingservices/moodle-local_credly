@@ -60,6 +60,8 @@ class provider implements
             'badgeurl' => 'privacy:metadata:issues:badgeurl',
             'errormessage' => 'privacy:metadata:issues:errormessage',
             'timeissued' => 'privacy:metadata:issues:timeissued',
+            'credlystate' => 'privacy:metadata:issues:credlystate',
+            'timeaccepted' => 'privacy:metadata:issues:timeaccepted',
         ], 'privacy:metadata:issues');
         $collection->add_database_table('local_credly_mappings', [
             'usermodified' => 'privacy:metadata:mappings:usermodified',
@@ -140,6 +142,8 @@ class provider implements
                     'credlybadgeid' => $r->credlybadgeid,
                     'badgeurl' => $r->badgeurl,
                     'timeissued' => $r->timeissued ? transform::datetime($r->timeissued) : null,
+                    'credlystate' => $r->credlystate,
+                    'timeaccepted' => $r->timeaccepted ? transform::datetime($r->timeaccepted) : null,
                 ];
             }
             $mappings = $DB->count_records('local_credly_mappings', ['usermodified' => $userid,

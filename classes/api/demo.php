@@ -155,6 +155,16 @@ class demo {
             return self::reply(200, ['data' => $found, 'metadata' => ['total_count' => count($found), 'total_pages' => 1]]);
         }
 
+        if ($method === 'GET' && strpos($path, $prefix . '/badges/') === 0) {
+            $id = rawurldecode(substr($path, strlen($prefix . '/badges/')));
+            foreach ($state['badges'] as $badge) {
+                if ($badge['id'] === $id) {
+                    return self::reply(200, ['data' => $badge]);
+                }
+            }
+            return self::reply(404, ['message' => 'Resource not found.']);
+        }
+
         if ($method === 'POST' && $path === $prefix . '/badges') {
             $body = $body ?? [];
             $required = ['recipient_email', 'issued_to_first_name', 'issued_to_last_name', 'badge_template_id', 'issued_at'];
@@ -201,6 +211,25 @@ class demo {
         }
 
         return self::reply(404, ['message' => 'Resource not found.']);
+    }
+
+    /**
+     * Mark a demo badge as accepted, as the earner would on Credly.
+     *
+     * @param string $badgeid
+     * @return bool true when the badge was pending and is now accepted
+     */
+    public static function accept(string $badgeid): bool {
+        $state = self::get_state();
+        foreach ($state['badges'] as $i => $badge) {
+            if ($badge['id'] === $badgeid && ($badge['state'] ?? '') === 'pending') {
+                $state['badges'][$i]['state'] = 'accepted';
+                $state['badges'][$i]['accepted_at'] = date('c');
+                self::save_state($state);
+                return true;
+            }
+        }
+        return false;
     }
 
     /**

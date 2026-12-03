@@ -68,6 +68,9 @@
         <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
         <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
         <FIELD NAME="timeissued" TYPE="int" LENGTH="10" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="credlystate" TYPE="char" LENGTH="20" NOTNULL="false" SEQUENCE="false" COMMENT="Badge state in Credly: pending, accepted, rejected or revoked"/>
+        <FIELD NAME="timeaccepted" TYPE="int" LENGTH="10" NOTNULL="false" SEQUENCE="false" COMMENT="When the earner accepted the badge in Credly"/>
+        <FIELD NAME="timestatechecked" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="When the Credly state was last checked"/>
       </FIELDS>
       <KEYS>
         <KEY NAME="primary" TYPE="primary" FIELDS="id"/>

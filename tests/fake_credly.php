@@ -86,6 +86,13 @@ class fake_credly {
             });
             return [200, json_encode(['data' => array_values($found), 'metadata' => ['total_count' => count($found)]])];
         }
+        if ($method === 'GET' && preg_match('#/badges/([^/]+)$#', $path, $m)) {
+            $id = rawurldecode($m[1]);
+            if (!isset($this->badges[$id])) {
+                return [404, json_encode(['message' => 'Resource not found.'])];
+            }
+            return [200, json_encode(['data' => $this->badges[$id]])];
+        }
         if ($method === 'POST' && preg_match('#/badges$#', $path)) {
             $forced = array_shift($this->postqueue);
             if ($forced === 'timeout') {

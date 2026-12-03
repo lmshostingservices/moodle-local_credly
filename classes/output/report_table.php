@@ -48,13 +48,14 @@ class report_table extends \table_sql {
      * @param \moodle_url $baseurl
      * @param string $status status filter ('' for all)
      * @param int $courseid course filter (0 for all)
+     * @param string $credlystate Credly state filter ('' for all)
      */
-    public function __construct(string $uniqueid, \moodle_url $baseurl, string $status, int $courseid) {
+    public function __construct(string $uniqueid, \moodle_url $baseurl, string $status, int $courseid, string $credlystate = '') {
         global $DB;
         parent::__construct($uniqueid);
         $this->canretry = has_capability('local/credly:retry', \context_system::instance());
         $columns = ['fullname', 'email', 'coursename', 'itemname', 'grade', 'templatename', 'credlybadgeid',
-            'timeissued', 'status', 'errormessage'];
+            'timeissued', 'status', 'credlystate', 'timeaccepted', 'errormessage'];
         $headers = [
             get_string('student', 'local_credly'),
             get_string('email'),
@@ -65,6 +66,8 @@ class report_table extends \table_sql {
             get_string('badgeid', 'local_credly'),
             get_string('dateissued', 'local_credly'),
             get_string('status'),
+            get_string('credlystate', 'local_credly'),
+            get_string('timeaccepted', 'local_credly'),
             get_string('errordetails', 'local_credly'),
         ];
         if (!$this->is_downloading()) {
@@ -90,6 +93,10 @@ class report_table extends \table_sql {
         if ($status !== '') {
             $where .= ' AND i.status = :status';
             $params['status'] = $status;
+        }
+        if ($credlystate !== '') {
+            $where .= ' AND i.credlystate = :credlystate';
+            $params['credlystate'] = $credlystate;
         }
         if ($courseid) {
             $where .= ' AND i.courseid = :courseid';
@@ -189,6 +196,29 @@ class report_table extends \table_sql {
             return $row->credlybadgeid . ($this->is_downloading() && $row->badgeurl ? ' ' . $row->badgeurl : '');
         }
         return \html_writer::link($row->badgeurl, s($row->credlybadgeid), ['target' => '_blank', 'rel' => 'noopener']);
+    }
+
+    /**
+     * Badge state in Credly.
+     *
+     * @param \stdClass $row
+     * @return string
+     */
+    public function col_credlystate($row) {
+        if (empty($row->credlystate)) {
+            return $row->status === \local_credly\manager::STATUS_ISSUED ? get_string('credlystate:unknown', 'local_credly') : '-';
+        }
+        return get_string('credlystate:' . $row->credlystate, 'local_credly');
+    }
+
+    /**
+     * Date accepted in Credly.
+     *
+     * @param \stdClass $row
+     * @return string
+     */
+    public function col_timeaccepted($row) {
+        return $row->timeaccepted ? userdate($row->timeaccepted, get_string('strftimedatetimeshort', 'langconfig')) : '-';
     }
 
     /**

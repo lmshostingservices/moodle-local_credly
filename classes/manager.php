@@ -55,6 +55,9 @@ class manager {
     /** Pass using a custom percentage. */
     public const PASSMODE_CUSTOM = 1;
 
+    /** Badge states reported by Credly. */
+    public const CREDLY_STATES = ['pending', 'accepted', 'rejected', 'revoked'];
+
     /** Tolerance used when comparing grades. */
     public const EPSILON = 0.000001;
 
@@ -433,6 +436,7 @@ class manager {
         $issue->errormessage = null;
         $issue->timeissued = time();
         $issue->timemodified = time();
+        self::apply_credly_state($issue, $badge);
         $DB->update_record('local_credly_issues', $issue);
         self::notify($issue, $mapping);
         return self::STATUS_ISSUED;
@@ -619,6 +623,66 @@ class manager {
             self::queue_task((int) $issueid);
         }
         return $queued;
+    }
+
+    /**
+     * Copy the badge state reported by Credly onto an issue record (not saved).
+     *
+     * @param \stdClass $issue
+     * @param array $badge Credly badge data
+     */
+    protected static function apply_credly_state(\stdClass $issue, array $badge): void {
+        $state = strtolower((string) ($badge['state'] ?? ''));
+        if (in_array($state, self::CREDLY_STATES, true)) {
+            $issue->credlystate = $state;
+        }
+        if ($state === 'accepted') {
+            $accepted = !empty($badge['accepted_at']) ? strtotime((string) $badge['accepted_at']) : false;
+            $issue->timeaccepted = $accepted ?: ($issue->timeaccepted ?? time());
+        } else {
+            $issue->timeaccepted = null;
+        }
+        $issue->timestatechecked = time();
+    }
+
+    /**
+     * Ask Credly for the current state of issued badges (pending, accepted, rejected or revoked).
+     *
+     * Badges still waiting for the earner are checked on every run. Accepted badges are checked
+     * again after a week so a later revocation shows up too. Rejected and revoked badges are final.
+     *
+     * @param int $limit maximum number of badges to check
+     * @return int number of badges checked
+     */
+    public static function refresh_credly_states(int $limit = 200): int {
+        global $DB;
+        $sql = "status = :issued AND credlybadgeid IS NOT NULL
+                AND (credlystate IS NULL OR credlystate = :pending
+                     OR (credlystate = :accepted AND timestatechecked < :weekago))";
+        $params = ['issued' => self::STATUS_ISSUED, 'pending' => 'pending', 'accepted' => 'accepted',
+            'weekago' => time() - WEEKSECS];
+        $issues = $DB->get_records_select('local_credly_issues', $sql, $params, 'timestatechecked ASC, id ASC', '*', 0, $limit);
+        if (!$issues) {
+            return 0;
+        }
+        $client = client::from_config();
+        $checked = 0;
+        foreach ($issues as $issue) {
+            try {
+                $badge = $client->set_issue_id((int) $issue->id)->get_badge((string) $issue->credlybadgeid);
+            } catch (api_exception $e) {
+                if ($e->reason === client::REASON_AUTH || $e->reason === client::REASON_RATELIMIT) {
+                    break;
+                }
+                $DB->set_field('local_credly_issues', 'timestatechecked', time(), ['id' => $issue->id]);
+                continue;
+            }
+            $update = (object) ['id' => $issue->id, 'timeaccepted' => $issue->timeaccepted];
+            self::apply_credly_state($update, $badge);
+            $DB->update_record('local_credly_issues', $update);
+            $checked++;
+        }
+        return $checked;
     }
 
     /**

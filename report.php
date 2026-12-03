@@ -29,15 +29,21 @@ use local_credly\manager;
 
 $status = optional_param('status', '', PARAM_ALPHA);
 $courseid = optional_param('courseid', 0, PARAM_INT);
+$credlystate = optional_param('credlystate', '', PARAM_ALPHA);
+if (!in_array($credlystate, manager::CREDLY_STATES, true)) {
+    $credlystate = '';
+}
 $action = optional_param('action', '', PARAM_ALPHA);
 $download = optional_param('download', '', PARAM_ALPHA);
 
 require_login();
-admin_externalpage_setup('local_credly_report', '', ['status' => $status, 'courseid' => $courseid]);
+admin_externalpage_setup('local_credly_report', '', ['status' => $status, 'courseid' => $courseid,
+    'credlystate' => $credlystate]);
 $context = context_system::instance();
 require_capability('local/credly:viewreport', $context);
 
-$baseurl = new moodle_url('/local/credly/report.php', ['status' => $status, 'courseid' => $courseid]);
+$baseurl = new moodle_url('/local/credly/report.php', ['status' => $status, 'courseid' => $courseid,
+    'credlystate' => $credlystate]);
 
 if ($action === 'retry' || $action === 'retryall') {
     require_sesskey();
@@ -64,7 +70,7 @@ if ($action === 'retry' || $action === 'retryall') {
     redirect($baseurl, get_string('retryallqueued', 'local_credly', $count), null, \core\output\notification::NOTIFY_SUCCESS);
 }
 
-$table = new \local_credly\output\report_table('local_credly_report', $baseurl, $status, $courseid);
+$table = new \local_credly\output\report_table('local_credly_report', $baseurl, $status, $courseid, $credlystate);
 $table->is_downloading($download, 'credly-badges-' . date('Ymd'), get_string('report', 'local_credly'));
 
 if (!$table->is_downloading()) {
@@ -81,7 +87,7 @@ if (!$table->is_downloading()) {
     }
     echo html_writer::start_div('d-flex flex-wrap align-items-center mb-3');
     $select = new single_select(
-        new moodle_url('/local/credly/report.php', ['courseid' => $courseid]),
+        new moodle_url('/local/credly/report.php', ['courseid' => $courseid, 'credlystate' => $credlystate]),
         'status',
         $statuses,
         $status,
@@ -89,6 +95,20 @@ if (!$table->is_downloading()) {
     );
     $select->set_label(get_string('filterstatus', 'local_credly'));
     echo $OUTPUT->render($select);
+    $states = ['' => get_string('all')];
+    foreach (manager::CREDLY_STATES as $s) {
+        $states[$s] = get_string('credlystate:' . $s, 'local_credly') . ' (' .
+            $DB->count_records('local_credly_issues', ['credlystate' => $s] + ($courseid ? ['courseid' => $courseid] : [])) . ')';
+    }
+    $stateselect = new single_select(
+        new moodle_url('/local/credly/report.php', ['courseid' => $courseid, 'status' => $status]),
+        'credlystate',
+        $states,
+        $credlystate,
+        null
+    );
+    $stateselect->set_label(get_string('credlystate', 'local_credly'), ['class' => 'ml-3 ms-3']);
+    echo $OUTPUT->render($stateselect);
     if ($courseid) {
         $coursename = $DB->get_field('course', 'fullname', ['id' => $courseid]);
         echo html_writer::span(get_string('filteredcourse', 'local_credly', format_string((string) $coursename)), 'ml-3 ms-3') .

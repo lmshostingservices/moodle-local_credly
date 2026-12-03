@@ -225,6 +225,17 @@ class client {
     }
 
     /**
+     * Fetch one issued badge.
+     *
+     * @param string $badgeid Credly badge id
+     * @return array the badge ("data" element of the response)
+     */
+    public function get_badge(string $badgeid): array {
+        $response = $this->request('GET', '/organizations/' . rawurlencode($this->orgid) . '/badges/' . rawurlencode($badgeid));
+        return $response['data'] ?? [];
+    }
+
+    /**
      * Find badges already issued for a template to an email address or earner id.
      *
      * Used before retrying a request whose outcome is unknown (for example a timeout).
