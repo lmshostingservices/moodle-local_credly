@@ -36,6 +36,7 @@ use core_privacy\tests\provider_testcase;
  * @package    local_credly
  * @copyright  2026 LMS Labs
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @covers     \local_credly\privacy\provider
  */
 #[\PHPUnit\Framework\Attributes\CoversClass(\local_credly\privacy\provider::class)]
 final class provider_test extends provider_testcase {

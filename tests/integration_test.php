@@ -39,6 +39,8 @@ require_once($CFG->dirroot . '/mod/quiz/locallib.php');
  * @package    local_credly
  * @copyright  2026 LMS Labs
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @covers     \local_credly\observer
+ * @covers     \local_credly\manager
  */
 #[\PHPUnit\Framework\Attributes\CoversClass(\local_credly\observer::class)]
 #[\PHPUnit\Framework\Attributes\CoversClass(\local_credly\manager::class)]

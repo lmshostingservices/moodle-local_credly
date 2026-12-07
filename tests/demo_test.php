@@ -38,6 +38,8 @@ require_once($CFG->libdir . '/gradelib.php');
  * @package    local_credly
  * @copyright  2026 LMS Labs
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @covers     \local_credly\api\demo
+ * @covers     \local_credly\api\client
  */
 #[\PHPUnit\Framework\Attributes\CoversClass(\local_credly\api\demo::class)]
 #[\PHPUnit\Framework\Attributes\CoversClass(\local_credly\api\client::class)]
