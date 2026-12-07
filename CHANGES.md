@@ -1,5 +1,10 @@
 # Changes
 
+## 1.0.6 (2026120700) - 2026-12-07
+
+### Changed
+- Supports Moodle 5.3. The declared supported range now runs to Moodle 5.3 (tested on 5.3.2), so the plugins overview no longer warns that this plugin does not support the site's Moodle version. No other changes; nothing to do after upgrading.
+
 ## 1.0.5 (2026120300)
 - Credly acceptance status: an hourly task asks Credly whether each issued badge is waiting for the earner, accepted, rejected or revoked. The badge issuance report shows the Credly status and the date accepted, can be filtered by Credly status, and includes both in the CSV and Excel download.
 - Demo mode: opening your own demo badge marks it as accepted, so the status can be tried without Credly.
