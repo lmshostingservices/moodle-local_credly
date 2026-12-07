@@ -33,6 +33,8 @@ require_once(__DIR__ . '/fake_credly.php');
 require_once($CFG->dirroot . '/mod/assign/locallib.php');
 require_once($CFG->dirroot . '/mod/quiz/locallib.php');
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\local_credly\observer::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\local_credly\manager::class)]
 /**
  * End-to-end tests: a real quiz attempt and real assignment marking lead to a badge.
  *
@@ -42,8 +44,6 @@ require_once($CFG->dirroot . '/mod/quiz/locallib.php');
  * @covers     \local_credly\observer
  * @covers     \local_credly\manager
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(\local_credly\observer::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(\local_credly\manager::class)]
 final class integration_test extends \advanced_testcase {
     /** Template id. */
     public const TEMPLATE = 'cccccccc-2222-4222-8222-cccccccccccc';

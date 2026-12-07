@@ -32,6 +32,8 @@ defined('MOODLE_INTERNAL') || die();
 global $CFG;
 require_once($CFG->libdir . '/gradelib.php');
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\local_credly\api\demo::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\local_credly\api\client::class)]
 /**
  * Demo mode simulates Credly inside Moodle and never makes a network request.
  *
@@ -41,8 +43,6 @@ require_once($CFG->libdir . '/gradelib.php');
  * @covers     \local_credly\api\demo
  * @covers     \local_credly\api\client
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(\local_credly\api\demo::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(\local_credly\api\client::class)]
 final class demo_test extends \advanced_testcase {
     /** Active demo template. */
     public const TEMPLATE = 'demo-0000-4000-8000-000000000001';

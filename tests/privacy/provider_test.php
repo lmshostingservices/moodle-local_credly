@@ -30,6 +30,7 @@ use core_privacy\local\request\userlist;
 use core_privacy\local\request\writer;
 use core_privacy\tests\provider_testcase;
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\local_credly\privacy\provider::class)]
 /**
  * Privacy provider tests.
  *
@@ -38,7 +39,6 @@ use core_privacy\tests\provider_testcase;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @covers     \local_credly\privacy\provider
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(\local_credly\privacy\provider::class)]
 final class provider_test extends provider_testcase {
     /**
      * Insert an issue record.

@@ -32,6 +32,9 @@ global $CFG;
 require_once(__DIR__ . '/fake_credly.php');
 require_once($CFG->libdir . '/gradelib.php');
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\local_credly\manager::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\local_credly\observer::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\local_credly\api\client::class)]
 /**
  * Tests for the assessment-to-badge workflow against a fake Credly API.
  *
@@ -42,9 +45,6 @@ require_once($CFG->libdir . '/gradelib.php');
  * @covers     \local_credly\observer
  * @covers     \local_credly\api\client
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(\local_credly\manager::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(\local_credly\observer::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(\local_credly\api\client::class)]
 final class manager_test extends \advanced_testcase {
     /** Template used in tests. */
     public const TEMPLATE = 'aaaaaaaa-1111-4111-8111-aaaaaaaaaaaa';
